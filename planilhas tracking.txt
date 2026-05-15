@@ -1,0 +1,43 @@
+sql
+CREATE TABLE `clientes` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `nome` varchar(100) NOT NULL,
+  `endereco` varchar(200) DEFAULT NULL,
+  `telefone` varchar(20) DEFAULT NULL,
+  `area_paineis` float NOT NULL,
+  `tipo_tracking` enum('fixo','single','dual') NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `nome` (`nome`),
+  UNIQUE KEY `nome_2` (`nome`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+Tabela clima
+
+sql
+CREATE TABLE `clima` (
+  `data` date NOT NULL,
+  `cliente` varchar(100) NOT NULL,
+  `temperatura` float DEFAULT NULL,
+  `radiacao` float DEFAULT NULL,
+  PRIMARY KEY (`cliente`,`data`),
+  KEY `idx_clima_cliente_data` (`cliente`,`data`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+Tabela paineis
+
+sql
+CREATE TABLE `paineis` (
+  `data` date NOT NULL,
+  `cliente_id` int NOT NULL,
+  `energia_real` float DEFAULT NULL,
+  PRIMARY KEY (`data`,`cliente_id`),
+  KEY `fk_cliente` (`cliente_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+🔎 Observações
+O MySQL criou duas unique keys para nome em clientes (nome e nome_2). Isso é redundante, mas não atrapalha.
+
+Em clima, a chave primária é composta (cliente, data). Isso significa que você está amarrando pelo nome do cliente, não pelo id. Funciona, mas pode ser mais seguro usar cliente_id.
+
+Em paineis, há uma chave primária composta (data, cliente_id) e um índice fk_cliente. Esse índice não é uma foreign key de verdade, apenas um índice. Se quiser integridade referencial, pode adicionar:
+
+sql
+ALTER TABLE paineis
+ADD CONSTRAINT fk_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id);
